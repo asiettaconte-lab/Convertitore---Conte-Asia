@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertitore SI ↔ Imperiale — Asia Conte</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --white: #ffffff;
+    --off-white: #f5f8fc;
+    --ice: #e8f2fb;
+    --sky-light: #cde5f7;
+    --sky: #a8d1f0;
+    --azure: #5babdf;
+    --blue: #2980b9;
+    --blue-deep: #1a5c85;
+    --navy: #0d3a54;
+    --text: #1a2e3b;
+    --text-mid: #4a6278;
+    --text-light: #8aa5b8;
+    --border: #d4e8f5;
+    --shadow: 0 4px 24px rgba(41,128,185,0.08);
+    --shadow-lg: 0 12px 48px rgba(41,128,185,0.14);
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND MESH ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(168,209,240,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(91,171,223,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245,248,252,0.6) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 56px 24px 40px;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--azure);
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 300;
+    color: var(--navy);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--blue);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--text-mid);
+    margin-top: 10px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .header-divider {
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--azure), var(--sky-light));
+    margin: 24px auto 0;
+    border-radius: 2px;
+  }
+
+  /* ── CATEGORY TABS ── */
+  .tabs-wrapper {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px 32px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 9px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    background: var(--white);
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.22s ease;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--azure);
+    color: var(--blue);
+    background: var(--ice);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(41,128,185,0.12);
+  }
+
+  .tab-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--white);
+    box-shadow: 0 6px 20px rgba(41,128,185,0.3);
+    transform: translateY(-1px);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    position: relative;
+    z-index: 10;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .category-panel {
+    display: none;
+    animation: fadeUp 0.32s ease;
+  }
+  .category-panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION HEADER ── */
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .cat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--sky) 0%, var(--azure) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(91,171,223,0.3);
+  }
+
+  .cat-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 400;
+    color: var(--navy);
+    line-height: 1;
+  }
+
+  .cat-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 3px;
+  }
+
+  /* ── CONVERTER CARD ── */
+  .converters-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .converters-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    border-color: var(--sky);
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title span.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--azure);
+    flex-shrink: 0;
+  }
+
+  /* ── INPUT ROW ── */
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .input-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  .input-field {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--navy);
+    background: var(--off-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .input-field::-webkit-inner-spin-button,
+  .input-field::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .input-field:focus {
+    border-color: var(--azure);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(91,171,223,0.15);
+  }
+
+  .input-unit {
+    font-size: 11px;
+    color: var(--text-mid);
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+  }
+
+  .swap-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 20px;
+    color: var(--sky);
+    font-size: 18px;
+    user-select: none;
+  }
+
+  /* ── FORMULA BOX ── */
+  .formula-box {
+    background: var(--ice);
+    border: 1px solid var(--sky-light);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-top: 4px;
+  }
+
+  .formula-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--azure);
+    margin-bottom: 5px;
+  }
+
+  .formula-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--blue-deep);
+    line-height: 1.5;
+  }
+
+  .formula-result {
+    font-size: 12px;
+    color: var(--text-mid);
+    margin-top: 4px;
+    font-style: normal;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── DIRECTION TOGGLE ── */
+  .dir-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle-slider::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--white);
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+
+  .toggle-switch input:checked + .toggle-slider { background: var(--azure); }
+  .toggle-switch input:checked + .toggle-slider::after { transform: translateX(16px); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 32px 24px 40px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  .footer-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--text-light);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── TEMP SPECIAL ── */
+  .temp-formula-set {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 500px) {
+    .input-row {
+      grid-template-columns: 1fr;
+    }
+    .swap-icon { display: none; }
+    .input-field { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-eyebrow">Strumento di conversione</p>
+  <h1>SI <em>&harr;</em> Imperiale</h1>
+  <p class="header-sub">Progettato da Asia Conte &nbsp;·&nbsp; Formule incluse</p>
+  <div class="header-divider"></div>
+</header>
+
+<div class="tabs-wrapper">
+  <div class="tabs" id="tabBar"></div>
+</div>
+
+<main id="mainContent"></main>
+
+<footer>
+  <p class="footer-name">Asia Conte</p>
+  <p class="footer-note">Convertitore SI ↔ Imperiale &nbsp;·&nbsp; Funziona offline</p>
+</footer>
+
+<script>
+/* =========================================================
+   DATI DELLE CATEGORIE
+   ========================================================= */
+const categories = [
+  {
+    id: 'lunghezza',
+    label: 'Lunghezza',
+    icon: '📏',
+    desc: 'Metri, piedi, pollici, miglia e altre unità di misura lineari',
+    converters: [
+      {
+        title: 'Metri → Piedi',
+        siLabel: 'Metri', siUnit: 'm',
+        impLabel: 'Piedi', impUnit: 'ft',
+        toImp: v => v * 3.28084,
+        toSI:  v => v / 3.28084,
+        formula: (v, r, dir) => dir
+          ? `${v} m × 3.28084 = ${r} ft`
+          : `${v} ft ÷ 3.28084 = ${r} m`,
+        formulaText: (dir) => dir ? 'ft = m × 3.28084' : 'm = ft ÷ 3.28084'
+      },
+      {
+        title: 'Centimetri → Pollici',
+        siLabel: 'Centimetri', siUnit: 'cm',
+        impLabel: 'Pollici', impUnit: 'in',
+        toImp: v => v / 2.54,
+        toSI:  v => v * 2.54,
+        formula: (v, r, dir) => dir
+          ? `${v} cm ÷ 2.54 = ${r} in`
+          : `${v} in × 2.54 = ${r} cm`,
+        formulaText: (dir) => dir ? 'in = cm ÷ 2.54' : 'cm = in × 2.54'
+      },
+      {
+        title: 'Chilometri → Miglia',
+        siLabel: 'Chilometri', siUnit: 'km',
+        impLabel: 'Miglia', impUnit: 'mi',
+        toImp: v => v * 0.621371,
+        toSI:  v => v / 0.621371,
+        formula: (v, r, dir) => dir
+          ? `${v} km × 0.621371 = ${r} mi`
+          : `${v} mi ÷ 0.621371 = ${r} km`,
+        formulaText: (dir) => dir ? 'mi = km × 0.621371' : 'km = mi ÷ 0.621371'
+      },
+      {
+        title: 'Metri → Yards',
+        siLabel: 'Metri', siUnit: 'm',
+        impLabel: 'Yards', impUnit: 'yd',
+        toImp: v => v * 1.09361,
+        toSI:  v => v / 1.09361,
+        formula: (v, r, dir) => dir
+          ? `${v} m × 1.09361 = ${r} yd`
+          : `${v} yd ÷ 1.09361 = ${r} m`,
+        formulaText: (dir) => dir ? 'yd = m × 1.09361' : 'm = yd ÷ 1.09361'
+      },
+    ]
+  },
+  {
+    id: 'massa',
+    label: 'Massa',
+    icon: '⚖️',
+    desc: 'Kilogrammi, libbre, once e tonnellate',
+    converters: [
+      {
+        title: 'Kilogrammi → Libbre',
+        siLabel: 'Kilogrammi', siUnit: 'kg',
+        impLabel: 'Libbre', impUnit: 'lb',
+        toImp: v => v * 2.20462,
+        toSI:  v => v / 2.20462,
+        formula: (v, r, dir) => dir
+          ? `${v} kg × 2.20462 = ${r} lb`
+          : `${v} lb ÷ 2.20462 = ${r} kg`,
+        formulaText: (dir) => dir ? 'lb = kg × 2.20462' : 'kg = lb ÷ 2.20462'
+      },
+      {
+        title: 'Grammi → Once',
+        siLabel: 'Grammi', siUnit: 'g',
+        impLabel: 'Once', impUnit: 'oz',
+        toImp: v => v * 0.035274,
+        toSI:  v => v / 0.035274,
+        formula: (v, r, dir) => dir
+          ? `${v} g × 0.035274 = ${r} oz`
+          : `${v} oz ÷ 0.035274 = ${r} g`,
+        formulaText: (dir) => dir ? 'oz = g × 0.035274' : 'g = oz ÷ 0.035274'
+      },
+      {
+        title: 'Tonnellate metriche → Tons (US)',
+        siLabel: 'Tonnellate (t)', siUnit: 't',
+        impLabel: 'Short tons', impUnit: 'ton',
+        toImp: v => v * 1.10231,
+        toSI:  v => v / 1.10231,
+        formula: (v, r, dir) => dir
+          ? `${v} t × 1.10231 = ${r} ton`
+          : `${v} ton ÷ 1.10231 = ${r} t`,
+        formulaText: (dir) => dir ? 'ton = t × 1.10231' : 't = ton ÷ 1.10231'
+      },
+      {
+        title: 'Milligrammi → Grani (gr)',
+        siLabel: 'Milligrammi', siUnit: 'mg',
+        impLabel: 'Grani', impUnit: 'gr',
+        toImp: v => v * 0.015432,
+        toSI:  v => v / 0.015432,
+        formula: (v, r, dir) => dir
+          ? `${v} mg × 0.015432 = ${r} gr`
+          : `${v} gr ÷ 0.015432 = ${r} mg`,
+        formulaText: (dir) => dir ? 'gr = mg × 0.015432' : 'mg = gr ÷ 0.015432'
+      },
+    ]
+  },
+  {
+    id: 'forza',
+    label: 'Forza',
+    icon: '💪',
+    desc: 'Newton, libbre-forza e chilogrammi-forza',
+    converters: [
+      {
+        title: 'Newton → Pound-force',
+        siLabel: 'Newton', siUnit: 'N',
+        impLabel: 'Pound-force', impUnit: 'lbf',
+        toImp: v => v * 0.224809,
+        toSI:  v => v / 0.224809,
+        formula: (v, r, dir) => dir
+          ? `${v} N × 0.224809 = ${r} lbf`
+          : `${v} lbf ÷ 0.224809 = ${r} N`,
+        formulaText: (dir) => dir ? 'lbf = N × 0.224809' : 'N = lbf ÷ 0.224809'
+      },
+      {
+        title: 'Kilonewton → Kip (1000 lbf)',
+        siLabel: 'Kilonewton', siUnit: 'kN',
+        impLabel: 'Kip', impUnit: 'kip',
+        toImp: v => v * 0.224809,
+        toSI:  v => v / 0.224809,
+        formula: (v, r, dir) => dir
+          ? `${v} kN × 0.224809 = ${r} kip`
+          : `${v} kip ÷ 0.224809 = ${r} kN`,
+        formulaText: (dir) => dir ? 'kip = kN × 0.224809' : 'kN = kip ÷ 0.224809'
+      },
+      {
+        title: 'Kilogrammi-forza → Libbre-forza',
+        siLabel: 'kgf', siUnit: 'kgf',
+        impLabel: 'lbf', impUnit: 'lbf',
+        toImp: v => v * 2.20462,
+        toSI:  v => v / 2.20462,
+        formula: (v, r, dir) => dir
+          ? `${v} kgf × 2.20462 = ${r} lbf`
+          : `${v} lbf ÷ 2.20462 = ${r} kgf`,
+        formulaText: (dir) => dir ? 'lbf = kgf × 2.20462' : 'kgf = lbf ÷ 2.20462'
+      },
+      {
+        title: 'Dyne → Ounce-force',
+        siLabel: 'Dyne', siUnit: 'dyn',
+        impLabel: 'Ounce-force', impUnit: 'ozf',
+        toImp: v => v * 0.00003597,
+        toSI:  v => v / 0.00003597,
+        formula: (v, r, dir) => dir
+          ? `${v} dyn × 3.597×10⁻⁵ = ${r} ozf`
+          : `${v} ozf ÷ 3.597×10⁻⁵ = ${r} dyn`,
+        formulaText: (dir) => dir ? 'ozf = dyn × 3.597×10⁻⁵' : 'dyn = ozf ÷ 3.597×10⁻⁵'
+      },
+    ]
+  },
+  {
+    id: 'pressione',
+    label: 'Pressione',
+    icon: '🔵',
+    desc: 'Pascal, bar, PSI, atmosfere e mercurio',
+    converters: [
+      {
+        title: 'Pascal → PSI',
+        siLabel: 'Pascal', siUnit: 'Pa',
+        impLabel: 'PSI', impUnit: 'psi',
+        toImp: v => v * 0.000145038,
+        toSI:  v => v / 0.000145038,
+        formula: (v, r, dir) => dir
+          ? `${v} Pa × 1.45038×10⁻⁴ = ${r} psi`
+          : `${v} psi ÷ 1.45038×10⁻⁴ = ${r} Pa`,
+        formulaText: (dir) => dir ? 'psi = Pa × 1.45038×10⁻⁴' : 'Pa = psi ÷ 1.45038×10⁻⁴'
+      },
+      {
+        title: 'Bar → PSI',
+        siLabel: 'Bar', siUnit: 'bar',
+        impLabel: 'PSI', impUnit: 'psi',
+        toImp: v => v * 14.5038,
+        toSI:  v => v / 14.5038,
+        formula: (v, r, dir) => dir
+          ? `${v} bar × 14.5038 = ${r} psi`
+          : `${v} psi ÷ 14.5038 = ${r} bar`,
+        formulaText: (dir) => dir ? 'psi = bar × 14.5038' : 'bar = psi ÷ 14.5038'
+      },
+      {
+        title: 'Atmosfere → PSI',
+        siLabel: 'Atmosfere', siUnit: 'atm',
+        impLabel: 'PSI', impUnit: 'psi',
+        toImp: v => v * 14.696,
+        toSI:  v => v / 14.696,
+        formula: (v, r, dir) => dir
+          ? `${v} atm × 14.696 = ${r} psi`
+          : `${v} psi ÷ 14.696 = ${r} atm`,
+        formulaText: (dir) => dir ? 'psi = atm × 14.696' : 'atm = psi ÷ 14.696'
+      },
+      {
+        title: 'kPa → Pollici di Hg',
+        siLabel: 'Kilopascal', siUnit: 'kPa',
+        impLabel: 'inHg', impUnit: 'inHg',
+        toImp: v => v * 0.295301,
+        toSI:  v => v / 0.295301,
+        formula: (v, r, dir) => dir
+          ? `${v} kPa × 0.295301 = ${r} inHg`
+          : `${v} inHg ÷ 0.295301 = ${r} kPa`,
+        formulaText: (dir) => dir ? 'inHg = kPa × 0.295301' : 'kPa = inHg ÷ 0.295301'
+      },
+    ]
+  },
+  {
+    id: 'velocita',
+    label: 'Velocità',
+    icon: '🚀',
+    desc: 'Metri al secondo, km/h, mph e nodi',
+    converters: [
+      {
+        title: 'm/s → mph',
+        siLabel: 'Metri/secondo', siUnit: 'm/s',
+        impLabel: 'Miglia/ora', impUnit: 'mph',
+        toImp: v => v * 2.23694,
+        toSI:  v => v / 2.23694,
+        formula: (v, r, dir) => dir
+          ? `${v} m/s × 2.23694 = ${r} mph`
+          : `${v} mph ÷ 2.23694 = ${r} m/s`,
+        formulaText: (dir) => dir ? 'mph = m/s × 2.23694' : 'm/s = mph ÷ 2.23694'
+      },
+      {
+        title: 'km/h → mph',
+        siLabel: 'Chilometri/ora', siUnit: 'km/h',
+        impLabel: 'Miglia/ora', impUnit: 'mph',
+        toImp: v => v * 0.621371,
+        toSI:  v => v / 0.621371,
+        formula: (v, r, dir) => dir
+          ? `${v} km/h × 0.621371 = ${r} mph`
+          : `${v} mph ÷ 0.621371 = ${r} km/h`,
+        formulaText: (dir) => dir ? 'mph = km/h × 0.621371' : 'km/h = mph ÷ 0.621371'
+      },
+      {
+        title: 'm/s → Nodi (kn)',
+        siLabel: 'Metri/secondo', siUnit: 'm/s',
+        impLabel: 'Nodi', impUnit: 'kn',
+        toImp: v => v * 1.94384,
+        toSI:  v => v / 1.94384,
+        formula: (v, r, dir) => dir
+          ? `${v} m/s × 1.94384 = ${r} kn`
+          : `${v} kn ÷ 1.94384 = ${r} m/s`,
+        formulaText: (dir) => dir ? 'kn = m/s × 1.94384' : 'm/s = kn ÷ 1.94384'
+      },
+      {
+        title: 'km/h → Piedi/secondo',
+        siLabel: 'km/h', siUnit: 'km/h',
+        impLabel: 'ft/s', impUnit: 'ft/s',
+        toImp: v => v * 0.911344,
+        toSI:  v => v / 0.911344,
+        formula: (v, r, dir) => dir
+          ? `${v} km/h × 0.911344 = ${r} ft/s`
+          : `${v} ft/s ÷ 0.911344 = ${r} km/h`,
+        formulaText: (dir) => dir ? 'ft/s = km/h × 0.911344' : 'km/h = ft/s ÷ 0.911344'
+      },
+    ]
+  },
+  {
+    id: 'temperatura',
+    label: 'Temperatura',
+    icon: '🌡️',
+    desc: 'Celsius, Fahrenheit e Kelvin',
+    converters: [
+      {
+        title: 'Celsius → Fahrenheit',
+        siLabel: 'Celsius', siUnit: '°C',
+        impLabel: 'Fahrenheit', impUnit: '°F',
+        toImp: v => v * 9/5 + 32,
+        toSI:  v => (v - 32) * 5/9,
+        formula: (v, r, dir) => dir
+          ? `(${v} × 9/5) + 32 = ${r} °F`
+          : `(${v} − 32) × 5/9 = ${r} °C`,
+        formulaText: (dir) => dir ? '°F = (°C × 9⁄5) + 32' : '°C = (°F − 32) × 5⁄9'
+      },
+      {
+        title: 'Kelvin → Fahrenheit',
+        siLabel: 'Kelvin', siUnit: 'K',
+        impLabel: 'Fahrenheit', impUnit: '°F',
+        toImp: v => (v - 273.15) * 9/5 + 32,
+        toSI:  v => (v - 32) * 5/9 + 273.15,
+        formula: (v, r, dir) => dir
+          ? `(${v} − 273.15) × 9/5 + 32 = ${r} °F`
+          : `(${v} − 32) × 5/9 + 273.15 = ${r} K`,
+        formulaText: (dir) => dir ? '°F = (K − 273.15) × 9⁄5 + 32' : 'K = (°F − 32) × 5⁄9 + 273.15'
+      },
+      {
+        title: 'Celsius → Kelvin',
+        siLabel: 'Celsius', siUnit: '°C',
+        impLabel: 'Kelvin', impUnit: 'K',
+        toImp: v => v + 273.15,
+        toSI:  v => v - 273.15,
+        formula: (v, r, dir) => dir
+          ? `${v} + 273.15 = ${r} K`
+          : `${v} − 273.15 = ${r} °C`,
+        formulaText: (dir) => dir ? 'K = °C + 273.15' : '°C = K − 273.15'
+      },
+      {
+        title: 'Rankine → Kelvin',
+        siLabel: 'Kelvin', siUnit: 'K',
+        impLabel: 'Rankine', impUnit: '°R',
+        toImp: v => v * 1.8,
+        toSI:  v => v / 1.8,
+        formula: (v, r, dir) => dir
+          ? `${v} K × 1.8 = ${r} °R`
+          : `${v} °R ÷ 1.8 = ${r} K`,
+        formulaText: (dir) => dir ? '°R = K × 1.8' : 'K = °R ÷ 1.8'
+      },
+    ]
+  },
+  {
+    id: 'potenza',
+    label: 'Potenza',
+    icon: '⚡',
+    desc: 'Watt, cavalli vapore, BTU/h e ft·lbf/s',
+    converters: [
+      {
+        title: 'Watt → Cavalli vapore (HP)',
+        siLabel: 'Watt', siUnit: 'W',
+        impLabel: 'Horsepower', impUnit: 'hp',
+        toImp: v => v / 745.7,
+        toSI:  v => v * 745.7,
+        formula: (v, r, dir) => dir
+          ? `${v} W ÷ 745.7 = ${r} hp`
+          : `${v} hp × 745.7 = ${r} W`,
+        formulaText: (dir) => dir ? 'hp = W ÷ 745.7' : 'W = hp × 745.7'
+      },
+      {
+        title: 'Kilowatt → BTU/ora',
+        siLabel: 'Kilowatt', siUnit: 'kW',
+        impLabel: 'BTU/ora', impUnit: 'BTU/h',
+        toImp: v => v * 3412.14,
+        toSI:  v => v / 3412.14,
+        formula: (v, r, dir) => dir
+          ? `${v} kW × 3412.14 = ${r} BTU/h`
+          : `${v} BTU/h ÷ 3412.14 = ${r} kW`,
+        formulaText: (dir) => dir ? 'BTU/h = kW × 3412.14' : 'kW = BTU/h ÷ 3412.14'
+      },
+      {
+        title: 'Watt → ft·lbf/s',
+        siLabel: 'Watt', siUnit: 'W',
+        impLabel: 'ft·lbf/s', impUnit: 'ft·lbf/s',
+        toImp: v => v * 0.737562,
+        toSI:  v => v / 0.737562,
+        formula: (v, r, dir) => dir
+          ? `${v} W × 0.737562 = ${r} ft·lbf/s`
+          : `${v} ft·lbf/s ÷ 0.737562 = ${r} W`,
+        formulaText: (dir) => dir ? 'ft·lbf/s = W × 0.737562' : 'W = ft·lbf/s ÷ 0.737562'
+      },
+      {
+        title: 'Megawatt → Cavalli vapore',
+        siLabel: 'Megawatt', siUnit: 'MW',
+        impLabel: 'Horsepower', impUnit: 'hp',
+        toImp: v => v * 1341.02,
+        toSI:  v => v / 1341.02,
+        formula: (v, r, dir) => dir
+          ? `${v} MW × 1341.02 = ${r} hp`
+          : `${v} hp ÷ 1341.02 = ${r} MW`,
+        formulaText: (dir) => dir ? 'hp = MW × 1341.02' : 'MW = hp ÷ 1341.02'
+      },
+    ]
+  },
+  {
+    id: 'area',
+    label: 'Area',
+    icon: '📐',
+    desc: 'Metri quadrati, piedi quadrati, acri ed ettari',
+    converters: [
+      {
+        title: 'Metri² → Piedi²',
+        siLabel: 'Metri²', siUnit: 'm²',
+        impLabel: 'Piedi²', impUnit: 'ft²',
+        toImp: v => v * 10.7639,
+        toSI:  v => v / 10.7639,
+        formula: (v, r, dir) => dir
+          ? `${v} m² × 10.7639 = ${r} ft²`
+          : `${v} ft² ÷ 10.7639 = ${r} m²`,
+        formulaText: (dir) => dir ? 'ft² = m² × 10.7639' : 'm² = ft² ÷ 10.7639'
+      },
+      {
+        title: 'Ettari → Acri',
+        siLabel: 'Ettari', siUnit: 'ha',
+        impLabel: 'Acri', impUnit: 'ac',
+        toImp: v => v * 2.47105,
+        toSI:  v => v / 2.47105,
+        formula: (v, r, dir) => dir
+          ? `${v} ha × 2.47105 = ${r} ac`
+          : `${v} ac ÷ 2.47105 = ${r} ha`,
+        formulaText: (dir) => dir ? 'ac = ha × 2.47105' : 'ha = ac ÷ 2.47105'
+      },
+      {
+        title: 'km² → Miglia²',
+        siLabel: 'Chilometri²', siUnit: 'km²',
+        impLabel: 'Miglia²', impUnit: 'mi²',
+        toImp: v => v * 0.386102,
+        toSI:  v => v / 0.386102,
+        formula: (v, r, dir) => dir
+          ? `${v} km² × 0.386102 = ${r} mi²`
+          : `${v} mi² ÷ 0.386102 = ${r} km²`,
+        formulaText: (dir) => dir ? 'mi² = km² × 0.386102' : 'km² = mi² ÷ 0.386102'
+      },
+      {
+        title: 'cm² → Pollici²',
+        siLabel: 'Centimetri²', siUnit: 'cm²',
+        impLabel: 'Pollici²', impUnit: 'in²',
+        toImp: v => v * 0.155,
+        toSI:  v => v / 0.155,
+        formula: (v, r, dir) => dir
+          ? `${v} cm² × 0.155 = ${r} in²`
+          : `${v} in² ÷ 0.155 = ${r} cm²`,
+        formulaText: (dir) => dir ? 'in² = cm² × 0.155' : 'cm² = in² ÷ 0.155'
+      },
+    ]
+  }
+];
+
+/* =========================================================
+   COSTRUZIONE UI
+   ========================================================= */
+const tabBar = document.getElementById('tabBar');
+const mainContent = document.getElementById('mainContent');
+
+let activeTab = categories[0].id;
+
+function fmt(num) {
+  if (num === null || num === undefined || isNaN(num)) return '';
+  const abs = Math.abs(num);
+  if (abs === 0) return '0';
+  if (abs >= 1e-4 && abs < 1e7) {
+    const s = parseFloat(num.toFixed(6)).toString();
+    return s;
+  }
+  return num.toExponential(4);
+}
+
+function buildConverterCard(conv, catId, idx) {
+  const cardId = `${catId}-${idx}`;
+  const div = document.createElement('div');
+  div.className = 'card';
+
+  div.innerHTML = `
+    <div class="card-title"><span class="dot"></span>${conv.title}</div>
+    <div class="dir-toggle">
+      <label class="toggle-switch">
+        <input type="checkbox" id="tog-${cardId}" onchange="flipDir('${cardId}')">
+        <span class="toggle-slider"></span>
+      </label>
+      <span id="dir-label-${cardId}">SI → Imperiale</span>
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <div class="input-label" id="label-si-${cardId}">${conv.siLabel}</div>
+        <input type="number" class="input-field" id="si-${cardId}"
+          placeholder="0" step="any"
+          oninput="calcFromSI('${cardId}')">
+        <div class="input-unit" id="unit-si-${cardId}">${conv.siUnit}</div>
+      </div>
+      <div class="swap-icon">⇄</div>
+      <div class="input-group">
+        <div class="input-label" id="label-imp-${cardId}">${conv.impLabel}</div>
+        <input type="number" class="input-field" id="imp-${cardId}"
+          placeholder="0" step="any"
+          oninput="calcFromImp('${cardId}')">
+        <div class="input-unit" id="unit-imp-${cardId}">${conv.impUnit}</div>
+      </div>
+    </div>
+    <div class="formula-box">
+      <div class="formula-label">Formula</div>
+      <div class="formula-text" id="ftxt-${cardId}">${conv.formulaText(true)}</div>
+      <div class="formula-result" id="fres-${cardId}">Inserisci un valore per vedere il calcolo</div>
+    </div>
+  `;
+  return div;
+}
+
+// Store converters map for callbacks
+const converterMap = {};
+
+categories.forEach(cat => {
+  // Tab
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (cat.id === activeTab ? ' active' : '');
+  btn.textContent = cat.icon + ' ' + cat.label;
+  btn.dataset.id = cat.id;
+  btn.onclick = () => switchTab(cat.id);
+  tabBar.appendChild(btn);
+
+  // Panel
+  const panel = document.createElement('div');
+  panel.className = 'category-panel' + (cat.id === activeTab ? ' active' : '');
+  panel.id = 'panel-' + cat.id;
+
+  const header = document.createElement('div');
+  header.className = 'cat-header';
+  header.innerHTML = `
+    <div class="cat-icon">${cat.icon}</div>
+    <div>
+      <div class="cat-title">${cat.label}</div>
+      <div class="cat-desc">${cat.desc}</div>
+    </div>
+  `;
+  panel.appendChild(header);
+
+  const grid = document.createElement('div');
+  grid.className = 'converters-grid';
+
+  cat.converters.forEach((conv, idx) => {
+    const cardId = `${cat.id}-${idx}`;
+    converterMap[cardId] = conv;
+    grid.appendChild(buildConverterCard(conv, cat.id, idx));
+  });
+
+  panel.appendChild(grid);
+  mainContent.appendChild(panel);
+});
+
+function switchTab(id) {
+  activeTab = id;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === id);
+  });
+  document.querySelectorAll('.category-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + id);
+  });
+}
+
+/* dir=true  → SI→Imp (default) */
+const dirMap = {};
+
+function getDir(id) {
+  return dirMap[id] !== false;
+}
+
+function flipDir(id) {
+  const chk = document.getElementById('tog-' + id);
+  dirMap[id] = !chk.checked; // checked = Imp→SI
+  const label = document.getElementById('dir-label-' + id);
+  label.textContent = chk.checked ? 'Imperiale → SI' : 'SI → Imperiale';
+  const conv = converterMap[id];
+  document.getElementById('ftxt-' + id).textContent = conv.formulaText(getDir(id));
+  // Clear on flip
+  document.getElementById('si-' + id).value = '';
+  document.getElementById('imp-' + id).value = '';
+  document.getElementById('fres-' + id).textContent = 'Inserisci un valore per vedere il calcolo';
+}
+
+function calcFromSI(id) {
+  const conv = converterMap[id];
+  const siEl = document.getElementById('si-' + id);
+  const impEl = document.getElementById('imp-' + id);
+  const fresEl = document.getElementById('fres-' + id);
+  const ftxtEl = document.getElementById('ftxt-' + id);
+  const v = parseFloat(siEl.value);
+  if (siEl.value === '' || isNaN(v)) {
+    impEl.value = '';
+    fresEl.textContent = 'Inserisci un valore per vedere il calcolo';
+    return;
+  }
+  const r = conv.toImp(v);
+  impEl.value = fmt(r);
+  ftxtEl.textContent = conv.formulaText(true);
+  fresEl.textContent = conv.formula(fmt(v), fmt(r), true);
+}
+
+function calcFromImp(id) {
+  const conv = converterMap[id];
+  const siEl = document.getElementById('si-' + id);
+  const impEl = document.getElementById('imp-' + id);
+  const fresEl = document.getElementById('fres-' + id);
+  const ftxtEl = document.getElementById('ftxt-' + id);
+  const v = parseFloat(impEl.value);
+  if (impEl.value === '' || isNaN(v)) {
+    siEl.value = '';
+    fresEl.textContent = 'Inserisci un valore per vedere il calcolo';
+    return;
+  }
+  const r = conv.toSI(v);
+  siEl.value = fmt(r);
+  ftxtEl.textContent = conv.formulaText(false);
+  fresEl.textContent = conv.formula(fmt(v), fmt(r), false);
+}
+</script>
+</body>
+</html>
